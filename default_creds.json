@@ -1,0 +1,66 @@
+{
+  "generic": [
+    ["admin", "admin"],
+    ["admin", "password"],
+    ["admin", ""],
+    ["admin", "1234"],
+    ["admin", "12345"],
+    ["root", "admin"],
+    ["root", "root"],
+    ["user", "user"]
+  ],
+  "TP-Link": [
+    ["admin", "admin"],
+    ["admin", ""]
+  ],
+  "D-Link": [
+    ["admin", ""],
+    ["admin", "admin"],
+    ["user", ""]
+  ],
+  "Netgear": [
+    ["admin", "password"],
+    ["admin", "1234"]
+  ],
+  "MikroTik": [
+    ["admin", ""]
+  ],
+  "Huawei": [
+    ["admin", "admin"],
+    ["telecomadmin", "admintelecom"]
+  ],
+  "Tenda": [
+    ["admin", "admin"]
+  ],
+  "ASUS": [
+    ["admin", "admin"]
+  ],
+  "Xiaomi": [
+    ["admin", "admin"]
+  ],
+  "ZTE": [
+    ["admin", "admin"],
+    ["user", "user"]
+  ],
+  "Indihome (ZTE/Fiberhome)": [
+    ["admin", "admin"],
+    ["user", "user"]
+  ],
+  "Fiberhome": [
+    ["admin", "admin"]
+  ],
+  "Cisco": [
+    ["admin", "admin"],
+    ["cisco", "cisco"]
+  ],
+  "Ubiquiti": [
+    ["ubnt", "ubnt"]
+  ],
+  "Mercusys": [
+    ["admin", "admin"]
+  ],
+  "DrayTek": [
+    ["admin", "admin"],
+    ["draytek", "1234"]
+  ]
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="networkscan-token" content="{{ csrf_token }}">
+<title>NetworkScan — Pixel Network Auditor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+        <rect x="6" y="1" width="4" height="3" fill="currentColor"/>
+        <rect x="7" y="4" width="2" height="3" fill="currentColor"/>
+        <rect x="3" y="7" width="10" height="2" fill="currentColor"/>
+        <rect x="2" y="9" width="3" height="3" fill="currentColor"/>
+        <rect x="6" y="9" width="4" height="3" fill="currentColor"/>
+        <rect x="11" y="9" width="3" height="3" fill="currentColor"/>
+        <rect x="1" y="12" width="5" height="2" fill="#35e089"/>
+        <rect x="6" y="12" width="4" height="2" fill="#ffb224"/>
+        <rect x="10" y="12" width="5" height="2" fill="#35e089"/>
+      </svg>
+    </div>
+    <div>
+      <h1>NETWORKSCAN</h1>
+      <p class="tagline">PEMINDAI &amp; AUDIT ROUTER JARINGAN LOKAL</p>
+    </div>
+  </div>
+  <div class="status-pill" id="connStatus">
+    <span class="dot"></span> <span id="connLabel">SIAP</span>
+  </div>
+</header>
+
+<main>
+  <!-- Hero / Scan panel -->
+  <section class="panel hero-panel">
+    <div class="hero-text">
+      <h2>Pindai Jaringan Lokal Anda</h2>
+      <p class="lead">
+        Temukan perangkat yang terhubung di Wi-Fi/LAN Anda, kenali merek router,
+        dan periksa apakah masih memakai <strong>username/password bawaan pabrik</strong>.
+      </p>
+      <div class="hero-actions">
+        <button id="btnScan" class="btn btn-primary">
+          <span class="px-icon">▸</span> Mulai Pindai Jaringan
+        </button>
+      </div>
+      <p class="disclaimer">
+        [!] Gunakan hanya pada jaringan &amp; perangkat milik Anda sendiri atau yang berizin.
+      </p>
+    </div>
+
+    <div class="radar-wrap" id="radarWrap" aria-hidden="true">
+      <svg class="radar" viewBox="0 0 180 180" id="radarSvg" shape-rendering="crispEdges">
+        <rect x="6" y="6" width="168" height="168" class="radar-frame"/>
+        <rect x="30" y="30" width="120" height="120" class="radar-ring"/>
+        <rect x="54" y="54" width="72" height="72" class="radar-ring"/>
+        <line x1="90" y1="6" x2="90" y2="174" class="radar-cross"/>
+        <line x1="6" y1="90" x2="174" y2="90" class="radar-cross"/>
+        <g class="radar-sweep-group">
+          <polygon points="90,90 90,10 156,36" class="radar-sweep"/>
+        </g>
+        <rect x="85" y="85" width="10" height="10" class="radar-center"/>
+        <g id="radarBlips"></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Live Progress -->
+  <section class="panel" id="progressPanel" style="display:none;">
+    <div class="progress-row">
+      <span id="progressLabel">Memindai subnet lokal...</span>
+      <span id="progressPct" class="mono-strong">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </section>
+
+  <!-- Summary Metrics -->
+  <section class="panel" id="summaryPanel" style="display:none;">
+    <div class="panel-head">
+      <h3>Ringkasan Jaringan</h3>
+      <div class="export-bar" id="currentExportBar" style="display:none;">
+        <button class="btn btn-small" id="btnExportCsv">CSV</button>
+        <button class="btn btn-small" id="btnExportMd">MD</button>
+        <button class="btn btn-small" id="btnExportJson">JSON</button>
+      </div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <span class="summary-label">IP Lokal</span>
+        <span class="summary-value" id="sumLocalIp">—</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Subnet</span>
+        <span class="summary-value" id="sumSubnet">—</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Gateway / Router</span>
+        <span class="summary-value" id="sumGateway">—</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Perangkat Aktif</span>
+        <span class="summary-value" id="sumCount">—</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Devices Table -->
+  <section class="panel" id="devicesPanel" style="display:none;">
+    <div class="panel-head">
+      <h3>Perangkat di Jaringan</h3>
+      <input type="text" id="deviceSearch" class="px-input" placeholder="Cari IP / MAC / Vendor...">
+    </div>
+    <div class="table-wrap">
+      <table id="devicesTable">
+        <thead>
+          <tr>
+            <th>IP Address</th>
+            <th>MAC Address</th>
+            <th>Vendor</th>
+            <th>Peran</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="devicesBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Router Security Audit -->
+  <section class="panel" id="auditPanel" style="display:none;">
+    <h3>Audit Keamanan Router</h3>
+    <div id="auditCard"></div>
+  </section>
+</main>
+
+<footer>
+  <p>NETWORKSCAN BERJALAN 100% LOKAL DI KOMPUTER ANDA — TIDAK ADA DATA YANG DIKIRIM KE SERVER LUAR.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
